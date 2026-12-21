@@ -851,7 +851,7 @@ async function playMatch(lv){reset();chrome(true);flip=0;setHand(1);const g=gen,
     if(last&&target<=0){result={w:side,how:`by an innings and ${1-target} ${1-target===1?'run':'runs'}`};break} // already ahead with an innings to spare
     const names=shuffle(lv.names||BATTERS,R),st={side,k,runs:0,wk:0,n:0,balls:lv.overs*6,target,log:[],bat:0,names};
     clearTags();went();setField(makeField(by.mo,R,true));shot('wide');board(st);
-    const head=i===0?`${side==='you'?'You bat':`${Opp} bat`} first`:target!=null?`${side==='you'?'You need':`${Opp} need`} ${target} to win`:lv.inns>1?`${side==='you'?'Your':`${Opp}’s`} ${['first','second'][k]} innings`:'';
+    const head=i===0?`${side==='you'?'You bat':`${Opp} bat`} first`:target!=null?`${side==='you'?'You need':`${Opp} need`} ${target} to win`:lv.inns>1?`${side==='you'?'Your':`${Opp}’${Opp.endsWith('s')?'':'s'}`} ${['first','second'][k]} innings`:'';
     html(`${X.done.length?card():''}<h2>${head}</h2><p>${side==='you'?`You’re batting. Pick the gap each ball. Lofted down the ground or over cover and midwicket with nobody out there is six. A gap to the rope is four, unless a fielder on the rope can get round to cut it to two. Hit a fielder and it’s a dot, or out if it was in the air.`:`You’re in the field. Name the fielder or fill the gap. Right keeps it tight and quick can take a wicket. Wrong goes for four.`}${target!=null?` ${lv.overs*6} balls to get there.`:''}</p><button class="red" data-v="go">${side==='you'?'Walk out to bat':'Lead them out'}</button>`);
     await choose();if(g!==gen)return;
     const res=await (side==='you'?batInnings:bowlInnings)(lv,st,R);if(!res||g!==gen)return;
@@ -859,7 +859,7 @@ async function playMatch(lv){reset();chrome(true);flip=0;setHand(1);const g=gen,
     if(target!=null&&st.runs>=target){result={w:side,how:`by ${10-st.wk} ${10-st.wk===1?'wicket':'wickets'}`};break}
     if(!last){shoutOut(st.wk>=10?'All out!':'Innings over');shot('wide');
       const ahead=X.tot[side]-X.tot[other];
-      html(`${card()}<h2>${side==='you'?'You':Opp} made ${st.wk}/${st.runs}</h2><p>${i===0?`That’s ${st.runs+1} to win.`:lv.inns>1?(ahead?`${ahead>0?(side==='you'?'You lead':`${Opp} lead`):(side==='you'?'You trail':`${Opp} trail`)} by ${Math.abs(ahead)}.`:'Scores level.'):''}</p><button class="red" data-v="go">Next innings</button>`);
+      html(`${card()}<h2>${side==='you'?'You':Opp} made ${st.wk}/${st.runs}</h2><p>${i===0&&lv.inns===1?`That’s ${st.runs+1} to win.`:i===0?`That’s the first of four innings. ${side==='you'?Opp:'You'} bat next.`:lv.inns>1?(ahead?`${ahead>0?(side==='you'?'You lead':`${Opp} lead`):(side==='you'?'You trail':`${Opp} trail`)} by ${Math.abs(ahead)}.`:'Scores level.'):''}</p><button class="red" data-v="go">Next innings</button>`);
       await choose();if(g!==gen)return}}
   if(!result){const last=X.done.at(-1),other=order[(all-1+1)%2],tgt=last.target;
     result=last.runs===tgt-1?{w:null}:{w:other,how:`by ${tgt-1-last.runs} ${tgt-1-last.runs===1?'run':'runs'}`}}
