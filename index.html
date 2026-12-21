@@ -63,7 +63,9 @@ button:disabled{opacity:.45;cursor:default}
 #pips .w{background:var(--red);box-shadow:none}#pips .r{background:var(--paint);color:var(--deep);box-shadow:none}#pips .d{background:var(--line);box-shadow:none}
 #board button{background:transparent;color:var(--paint);border-radius:0;font-size:15px;padding:8px 12px}#board button:hover{background:#1b4a39}
 @media(max-width:800px){#hand{display:none!important}}
-@media(max-width:560px){#board>div{padding:6px 9px}#board b{font-size:21px}#board button{padding:8px;font-size:14px}#hand{display:none!important}#pips{gap:2px}#pips>i{width:19px;height:19px;font-size:13px;line-height:19px}}
+@media(max-width:600px){#board{flex-wrap:wrap}#board>div{padding:6px 10px}#board>div:first-child{flex:1 1 auto}#board b{font-size:22px}#board small{overflow:hidden;text-overflow:ellipsis}#board button{padding:8px 10px;font-size:14px}
+  /* the over gets a row of its own so all six balls show */
+  #over{order:5;flex:1 0 100%!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:10px;border-top:2px solid var(--deep);border-right:0!important;padding:5px 10px!important}#over small{flex:none}#pips{gap:4px}}
 </style>
 <button id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g id="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18.5 7a7 7 0 0 1 0 10"/></g><path id="cross" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" hidden/></svg></button>
 <header id="board" hidden>
