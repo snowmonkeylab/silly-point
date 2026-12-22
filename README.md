@@ -36,6 +36,8 @@ python3 -m http.server 8000
 
 Batting: lofted down the ground or over cover and midwicket into an empty spot is six, a gap to the rope is four, and a fielder on the rope nearby cuts it to two. Hit a fielder and it is a dot ball, or out if the ball was in the air.
 
+Every batter's runs are tracked. A fifty or a hundred stops play for a celebration, and the scorecard shows each innings' top score.
+
 Bowling: a quick, right answer can take a wicket, a right one keeps it tight, a wrong one goes to the boundary.
 
 **Two captains.** A shared-screen fielding contest: both players face the same 12 balls and the fewest runs conceded wins.

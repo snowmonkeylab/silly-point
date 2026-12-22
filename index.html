@@ -183,6 +183,7 @@ const LEVELS=[
  {id:'tst',t:'Test match',opp:'the Tourists',after:'cty',need:7,inns:2,overs:3,d:'Two innings each, 3 overs a time. All 35 positions, tight fields and quick batters.',nets:[1,2,3,4,5,6,7],T:7,P:16,place:.3,read:0,hints:2,wkt:.39,leak:.9,leak2:.55,bat:{two:.15,near:1,drop:.15,n:5,deep:5,T:7}},
  {id:'ash',t:'The Ashes',opp:'England',after:'tst',need:7,inns:2,overs:4,d:'Two innings each, 4 overs a time. No ring to show where it’s going, and one hint.',nets:[1,2,3,4,5,6,7],T:7,P:13,place:.35,read:0,hints:1,wkt:.3,late:.55,tough:1,sharp:.5,leak:.92,leak2:.65,bat:{two:0,near:1,drop:.4,n:6,deep:5,T:7.5},names:['Nigel Drizzle','Monty Crumpet','Barnaby Thwack','Percy Forwardpress','Giles Umbrella','Hattie Teabreak','Rupert Longstop','Winnie Wobbleseam','Alfie Nudge','Cecily Coverdrive','Stan Stonewall','Dickie Drizzle']}
 ];
+const OURS=['Sam Straightbat','Kev Cutshot','Lachie Legglance','Tom Toe-end','Benji Backfoot','Ollie Onside','Mick Middleton','Hamish Hook','Jack Jumpdown','Ned Nightwatch','Archie Armball','Fergus Follow-on'];
 const BATTERS=['Dusty Crease','Chip Overslip','Peg Middlestump','Wally Blockhole','Bails McGee','Matilda Longhop','Reg Nightwatch','Flo Switch-Hit','Barney Yorkworth','Dot Balls','Clem Frontfoot','Rosie Cherry'];
 
 const clampA=a=>((a+540)%360)-180;
@@ -557,7 +558,7 @@ function tween(d,f){return new Promise(r=>tweens.push({t:0,d,f,r}))}
 const wait=d=>tween(d,()=>{});
 function runTweens(dt){for(const w of[...tweens]){w.t+=dt;const k=Math.min(1,w.t/w.d);w.f(k);if(k>=1){tweens=tweens.filter(x=>x!==w);w.r()}}}
 // Leaving a session drops its tweens and bumps gen, so its async function never resumes
-function reset(){gen++;went();urn.visible=false;ump.g.visible=non.g.visible=bowler.g.visible=true;tweens=[];ask=null;clearTags();resetBall();for(const o of[halo,truth,yours,ray,wedge])o.visible=false;you.g.visible=false;dragOn=false;explore=false;page=null;$('#call').classList.remove('go')}
+function reset(){gen++;bits.visible=false;went();urn.visible=false;ump.g.visible=non.g.visible=bowler.g.visible=true;tweens=[];ask=null;clearTags();resetBall();for(const o of[halo,truth,yours,ray,wedge])o.visible=false;you.g.visible=false;dragOn=false;explore=false;page=null;$('#call').classList.remove('go')}
 
 let field=[];
 function setField(list){pool.forEach(m=>m.g.visible=false);field=list;men=[];for(const p of list){const m=pool[POS.indexOf(p)],[x,z]=toXZ(p.a,p.r,H);m.at(x,z).face(0,SZ).set('ready');m.g.visible=true;men.push(m)}
@@ -819,15 +820,30 @@ function board(st){const x=X,bat=st.side==='you',name=bat?'You':x.opp,cap=name.c
   else if(x.lv.inns>1&&x.done.length){$('#needL').textContent=mine>=other?'Lead by':'Trail by';$('#needV').textContent=Math.abs(mine-other)}
   else{$('#needL').textContent='Overs';$('#needV').textContent=`${ov(st.n)} of ${x.lv.overs}`}
   $('#overL').textContent=`Over ${Math.min(x.lv.overs,Math.floor(st.n/6)+1)} of ${x.lv.overs}`;const k=st.n&&st.n%6===0&&st.hold?6:st.n%6;pips(st.log.slice(st.n-k,st.n),6);
-  $('#batter').textContent=bat?'You':st.names[st.bat]}
-function card(){return`<table class="card"><tbody>${X.done.map(d=>`<tr><td>${d.side==='you'?'You':X.opp.charAt(0).toUpperCase()+X.opp.slice(1)}${X.lv.inns>1?` <span>${['1st','2nd'][d.k]}</span>`:''}</td><td>${d.wk}/${d.runs}</td><td>${ov(d.n)} ov</td></tr>`).join('')}</tbody></table>`}
+  $('#batter').textContent=`${st.names[st.bat].split(' ')[0]} ${st.br?.[st.bat]||0}*`}
+// each batter's runs and balls; returns 50 or 100 when this ball takes them past it
+function credit(st,runs){const i=st.bat,was=st.br[i]||0;st.br[i]=was+runs;st.bf[i]=(st.bf[i]||0)+1;return[100,50].find(m=>was<m&&st.br[i]>=m)||0}
+const top=d=>{let b=-1;for(const i in d.br)if(b<0||d.br[i]>d.br[b])b=i;return b<0?'':`${d.names[b].split(' ')[0]} ${d.br[b]}${+b===d.bat&&d.wk<10?'*':''}`};
+// confetti for your own milestones
+const bits=new THREE.InstancedMesh(new THREE.PlaneGeometry(.35,.22),new THREE.MeshBasicMaterial({side:THREE.DoubleSide,vertexColors:false}),400);bits.frustumCulled=false;bits.visible=false;scene.add(bits);
+let bitState=[];{const c=new THREE.Color();for(let i=0;i<400;i++)bits.setColorAt(i,c.set(['#ffc933','#d4293a','#fbf8ec','#7cc8ff','#58c47c'][i%5]))}
+function burst(n){bitState=[...Array(n)].map(()=>({p:new THREE.Vector3(batter.g.position.x+(Math.random()-.5)*2,1.5,batter.g.position.z+(Math.random()-.5)*2),v:new THREE.Vector3((Math.random()-.5)*9,7+Math.random()*9,(Math.random()-.5)*9),r:Math.random()*6,s:Math.random()*8}));bits.count=n;bits.visible=!calm}
+function stepBits(dt){if(!bits.visible)return;let live=0;bitState.forEach((b,i)=>{b.v.y-=12*dt;b.v.multiplyScalar(1-dt*1.2);b.p.addScaledVector(b.v,dt);if(b.p.y>0)live++;dummy.position.copy(b.p);dummy.rotation.set(b.r+=dt*b.s,b.r*.7,0);dummy.scale.setScalar(Math.max(1,figS*.8));dummy.updateMatrix();bits.setMatrixAt(i,dummy.matrix)});bits.instanceMatrix.needsUpdate=true;if(!live)bits.visible=false}
+async function milestone(st,m){const g=gen,i=st.bat,name=st.names[i],ours=st.side==='you',runs=st.br[i],balls=st.bf[i];
+  clearTags();went();for(const o of[truth,yours,ray,halo])o.visible=false;resetBall();restBat();shot('bowl',{R:8,z:-8,el:14});
+  batter.set('cheer');swing.rotation.set(-2.6,0,0);non.set('cheer');bowler.set('stand');if(!ours)men.forEach(f=>f.set('stand'));
+  shoutOut(m===100?'Hundred!':'Fifty!');sfx.cheer();if(m===100)setTimeout(()=>sfx.cheer(),900);if(ours)burst(m===100?400:160);
+  html(`<p class="soft">${ours?'Your batter':X.opp.charAt(0).toUpperCase()+X.opp.slice(1)}</p><h2>${name} ${m===100?'brings up a hundred!':'raises the bat for fifty'}</h2><p>${runs} off ${balls} balls${m===100?'. A century in a short-form innings takes some doing.':'.'} ${ours?'The crowd are on their feet.':'Your fielders join in the applause, as they should.'}</p><button class="red" data-v="go">Play on</button>`);
+  await choose();if(g!==gen)return;restBat();batter.set('stand');non.set('stand');men.forEach(f=>f.set('ready'))}
+function card(){return`<table class="card"><tbody>${X.done.map(d=>`<tr><td>${d.side==='you'?'You':X.opp.charAt(0).toUpperCase()+X.opp.slice(1)}${X.lv.inns>1?` <span>${['1st','2nd'][d.k]}</span>`:''}${top(d)?`<br><span>Top score: ${top(d)}</span>`:''}</td><td>${d.wk}/${d.runs}</td><td>${ov(d.n)} ov</td></tr>`).join('')}</tbody></table>`}
 
 async function batInnings(lv,st,R){const g=gen,list=POS.filter(p=>lv.nets.includes(p.net)&&p.id!=='wk');tintTo=.4;
   while(st.n<st.balls&&st.wk<10&&(st.target==null||st.runs<st.target)){board(st);
     const set=batSet(list,R,lv.bat),o=await faceBall(set,lv.bat.T,lv.bat.drop);if(!o)return null;
-    st.n++;st.runs+=o.runs;if(o.out)st.wk++;st.log.push(o.out?'W':o.runs);st.hold=1;board(st);if(o.p)X.seen.push({p:o.p,ok:!o.f});
+    st.n++;st.runs+=o.runs;const ms=credit(st,o.runs);if(o.out)st.wk++;st.log.push(o.out?'W':o.runs);st.hold=1;board(st);if(o.p)X.seen.push({p:o.p,ok:!o.f});
+    if(ms){await wait(1.2);await milestone(st,ms);if(g!==gen)return null}
     html(`<p class="wentp">${o.p?`Went to <b>${o.p.name}</b>`:'Played and missed'}</p><h2 class="${o.f||!o.p?'no':'ok'}">${o.out?'Out, caught':o.dropped?(lv.inns>1?'Fell just short of him. Dot ball':'Dropped! Dot ball'):o.f||!o.p?'Dot ball':o.runs+(o.runs>1?' runs':' run')}</h2><p>${why(o,set.gaps,set.fld)}</p>${o.f||!o.p?'<button class="red" data-v="go">Next ball</button>':''}`);
-    if(o.f||!o.p)await choose();else await wait(2);if(g!==gen)return null;st.hold=0}
+    if(o.f||!o.p)await choose();else await wait(2);if(g!==gen)return null;if(o.out)st.bat=(st.bat+1)%12;st.hold=0}
   return st}
 
 async function bowlInnings(lv,st,R){const g=gen,list=POS.filter(p=>lv.nets.includes(p.net)&&p!==by.wk);tintTo=lv.marks?.55:0;M={hints:lv.hints||2};const due=[];let bag=[],last=null;
@@ -838,7 +854,8 @@ async function bowlInnings(lv,st,R){const g=gen,list=POS.filter(p=>lv.nets.inclu
     const q={type,p,h:1,field:makeField(p,R,type==='call',lv.late),opts:options(p,list,R,lv.tough),pool:list,leak:R()<lv.leak?(R()<(lv.leak2||0)?2:1):0};
     const r=await playQ(q,lv);if(g!==gen)return null;learn(p.id,r.ok&&!r.help);X.seen.push({p,ok:r.ok});
     const wkt=r.res==='wicket',pinch=r.ok&&!wkt&&q.leak>0,two=pinch&&q.leak===2,runs=r.ok?(pinch?(two?2:1):0):r.res==='near'?2:six(p)?6:4;
-    st.n++;st.runs+=runs;if(wkt)st.wk++;st.log.push(wkt?'W':runs);st.hold=1;board(st);if(!r.ok)due.push({at:st.n+2,p});
+    st.n++;st.runs+=runs;const ms=credit(st,runs);if(wkt)st.wk++;st.log.push(wkt?'W':runs);st.hold=1;board(st);if(!r.ok)due.push({at:st.n+2,p});
+    if(ms){await wait(1);await milestone(st,ms);if(g!==gen)return null}
     const who=st.names[st.bat];
     if(r.ok){html(`<p class="wentp">Went to <b>${p.name}</b></p><h2 class="ok">${wkt?`${who} is gone`:pinch?`Saved, but they ran ${two?'two':'one'}`:'Dot ball'}</h2><p>${wkt?(p.air?p.id==='wk'?'Caught behind. Safe gloves.':`Caught at ${low(p)}.`:`Run out from ${low(p)}.`):pinch?`Good fielding at ${low(p)}, but ${who} was quick between the wickets${two?' and came back for the second':''}.`:`Saved at ${low(p)}. ${q.type==='call'?'Call it sooner for the wicket.':r.note?'':'Closer to the exact spot takes the wicket.'}`}${r.note&&!wkt?' '+r.note:''}</p>`);
       if(wkt)st.bat=(st.bat+1)%12;await wait(wkt?2:1.7);if(g!==gen)return null}
@@ -858,7 +875,7 @@ async function playMatch(lv){reset();chrome(true);flip=0;setHand(1);const g=gen,
   for(let i=0;i<all;i++){const side=order[i%2],other=order[(i+1)%2],k=i>>1,last=i===all-1;
     const target=last?X.tot[other]-X.tot[side]+1:null;
     if(last&&target<=0){result={w:side,how:`by an innings and ${1-target} ${1-target===1?'run':'runs'}`};break} // already ahead with an innings to spare
-    const names=shuffle(lv.names||BATTERS,R),st={side,k,runs:0,wk:0,n:0,balls:lv.overs*6,target,log:[],bat:0,names};
+    X.ours??=shuffle(OURS,R);const names=side==='you'?X.ours:(X.theirs??=shuffle(lv.names||BATTERS,R)),st={side,k,runs:0,wk:0,n:0,balls:lv.overs*6,target,log:[],bat:0,names,br:{},bf:{}};
     clearTags();went();setField(makeField(by.mo,R,true));shot('wide');board(st);
     const head=i===0?`${side==='you'?'You bat':`${Opp} bat`} first`:target!=null?`${side==='you'?'You need':`${Opp} need`} ${target} to win`:lv.inns>1?`${side==='you'?'Your':`${Opp}’${Opp.endsWith('s')?'':'s'}`} ${['first','second'][k]} innings`:'';
     html(`${X.done.length?card():''}<h2>${head}</h2><p>${side==='you'?`You’re batting. Pick the gap each ball. Lofted down the ground or over cover and midwicket with nobody out there is six. A gap to the rope is four, unless a fielder on the rope can get round to cut it to two. Hit a fielder and it’s a dot, or out if it was in the air.`:`You’re in the field. Name the fielder or fill the gap. Right keeps it tight and quick can take a wicket. Wrong goes for four.`}${target!=null?` ${lv.overs*6} balls to get there.`:''}</p><button class="red" data-v="go">${side==='you'?'Walk out to bat':'Lead them out'}</button>`);
@@ -955,13 +972,14 @@ function step(dt,draw=true){clock+=dt;runTweens(dt);frame(dt);
   const s=flip?-1:1;txtOff.material.opacity=txtLeg.material.opacity=tint*.9;txtOff.position.set(-36*H,.1,s*28);txtLeg.position.set(36*H,.1,s*28);txtOff.rotation.z=txtLeg.rotation.z=flip*Math.PI;
   const pu=calm?1:1+Math.sin(clock*7)*.1;for(const o of[halo,truth,yours])o.scale.setScalar(Math.max(.65,figS*.8)*(o.userData.k||1)*(o===halo?pu:1));ray.scale.set(.25+figS*.22,1,ray.userData.r||1);
   if(urn.visible&&!calm)urn.rotation.y+=dt*.7;
+  stepBits(dt);
   ball.scale.setScalar(Math.max(1,figS*1.5));
   if(ball.position.y>-5){const l=hist[0];if(!l||l.distanceTo(ball.position)>.05)hist.unshift(ball.position.clone());hist.length=Math.min(hist.length,TR)}
   for(let i=0;i<TR;i++){const h=hist[i];dummy.position.copy(h||ball.position);dummy.scale.setScalar(h?ball.scale.x*(1-i/TR):0);dummy.updateMatrix();trail.setMatrixAt(i,dummy.matrix)}trail.instanceMatrix.needsUpdate=true;
   layTags();placeWent();if(draw)renderer.render(scene,cam)}
 let last=0,run=true;function loop(t){if(!run)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;step(dt);requestAnimationFrame(loop)}
 setHand(1);home();requestAnimationFrame(loop);connect();
-window.SillyPoint={hitPos:(p,k)=>hitPos(p,k),six:p=>six(p),shortOf:(p,k)=>typeof shortOf==="function"?shortOf(p,k):k,briefAt,riders:(f,k,R)=>riders(f,k,R),setField:l=>setField(l),cam:{bowl:(p,q)=>bowl(p,q),follow:p=>follow(p),flyTo:(p,k,d)=>flyTo(p,k,d),view,want,cam,inset,ball,setTrack:v=>noTrack=!v},ui:k=>sfx.ui(k),batSet,gapSet,gapRuns,X:()=>X,scoutable,cover,sound:()=>({ac,out,SND}),ring:()=>halo.visible,brief,tags:()=>tags.map(t=>[t.e.textContent,!!t.pick]),finish,LEVELS,lineUp,overlaps(){const b=[...document.querySelectorAll('#labels span')].map(e=>[e.textContent,e.getBoundingClientRect()]),o=[];b.forEach(([t,a],i)=>b.slice(i+1).forEach(([u,c])=>{if(a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)o.push(t+'/'+u)}));return o},makeField,rng,field:()=>field,judge,nudge,toXZ,target:()=>fly.p?.id,shout,by,step,stop(){run=false},get M(){return M},POS,miss,toPolar,moveYou};
+window.SillyPoint={milestone:(st,m)=>milestone(st,m),hitPos:(p,k)=>hitPos(p,k),six:p=>six(p),shortOf:(p,k)=>typeof shortOf==="function"?shortOf(p,k):k,briefAt,riders:(f,k,R)=>riders(f,k,R),setField:l=>setField(l),cam:{bowl:(p,q)=>bowl(p,q),follow:p=>follow(p),flyTo:(p,k,d)=>flyTo(p,k,d),view,want,cam,inset,ball,setTrack:v=>noTrack=!v},ui:k=>sfx.ui(k),batSet,gapSet,gapRuns,X:()=>X,scoutable,cover,sound:()=>({ac,out,SND}),ring:()=>halo.visible,brief,tags:()=>tags.map(t=>[t.e.textContent,!!t.pick]),finish,LEVELS,lineUp,overlaps(){const b=[...document.querySelectorAll('#labels span')].map(e=>[e.textContent,e.getBoundingClientRect()]),o=[];b.forEach(([t,a],i)=>b.slice(i+1).forEach(([u,c])=>{if(a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)o.push(t+'/'+u)}));return o},makeField,rng,field:()=>field,judge,nudge,toXZ,target:()=>fly.p?.id,shout,by,step,stop(){run=false},get M(){return M},POS,miss,toPolar,moveYou};
 }}
 </script>
 </body>
