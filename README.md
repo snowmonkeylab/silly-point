@@ -31,8 +31,8 @@ Before each match you pick your side, and your kit takes its colours: made-up vi
 
 | Level | Sides to pick from | Format | Opens when you |
 |---|---|---|---|
-| Village green | six villages, from Little Wickham to Snorebury Parva | 1 innings each, 3 overs | pass stages 1 and 2 |
-| County | six counties, from Wessex to Lyonesse | 1 innings each, 4 overs | pass stages 1 to 5 and win at Village green |
+| Village green | six villages, from Leg-Before-Wickham to Maiden Overton | 1 innings each, 3 overs | pass stages 1 and 2 |
+| County | six counties, from Yorkershire to Notts Out | 1 innings each, 4 overs | pass stages 1 to 5 and win at Village green |
 | Test match | twelve nations | 2 innings each, 3 overs | pass all seven stages and win at County |
 | The Ashes | England or Australia | 2 innings each, 4 overs | win a Test match |
 
