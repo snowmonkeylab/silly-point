@@ -581,10 +581,12 @@ async function bowl(p,quick){
   tween(.34,k=>{swing.rotation.y=yaw*ease(k)*(soft?.25:1);swing.rotation.x=.1-ease(k)*(soft?.5:2.1)});
 }
 // where a hit to p is at time k (1 = reaches the fielder); k>1 carries on to the rope
-function hitPos(p,k){const[x,z]=toXZ(p.a,p.r,H),[ex,ez]=toXZ(p.a,deepR(p.a)+(p.deep&&p.air?18:6),H);let y;
+function hitPos(p,k){const big=six(p),[x,z]=toXZ(p.a,p.r,H),[ex,ez]=toXZ(p.a,deepR(p.a)+(big?18:6),H);let y;
   if(k<=1){y=p.air?.7+k*.9+4*k*(1-k)*Math.min(17,Math.max(1.1,p.r*.24)):.2+Math.abs(Math.sin(k*9.4))*1.3*(1-k);ball.position.set(x*k,y,SZ+1.2+(z-SZ-1.2)*k)}
-  else{const j=k-1;y=p.deep&&p.air?1.6+Math.sin(j*2.2)*3:Math.max(.2,(p.air?1.6:.2)*(1-j*3))+Math.abs(Math.sin(j*9))*.5*(1-j);ball.position.set(x+(ex-x)*j,y,z+(ez-z)*j)}}
+  else{const j=k-1;y=big?1.6+Math.sin(j*2.2)*3:Math.max(.2,(p.air?1.6:.2)*(1-j*3))+Math.abs(Math.sin(j*9))*.5*(1-j);ball.position.set(x+(ex-x)*j,y,z+(ez-z)*j)}}
 const fly={p:null,k:0};
+// how far along a hit can go and still stop well inside the rope
+function shortOf(p,kMax){const at=k=>{hitPos(p,k);return Math.hypot(ball.position.x,ball.position.z)};if(at(kMax)<=ROPE-4)return kMax;let lo=1,hi=kMax;for(let i=0;i<20;i++){const m=(lo+hi)/2;at(m)<=ROPE-4?lo=m:hi=m}return lo}
 const flyTo=(p,k1,d)=>{const k0=fly.p===p?fly.k:0;fly.p=p;return tween(d,u=>{fly.k=k0+(k1-k0)*u;hitPos(p,fly.k)})};
 const flightTime=p=>.45+p.r/60;
 const cordon=p=>p.net===3||p.id==='wk',viewFor=ps=>ps.every(cordon)?'slips':ps.every(p=>p.r<20)?'near':'wide';
@@ -606,7 +608,7 @@ async function resolve(q,res,man){const p=q.p;halo.visible=false;
     else{shoutOut(q.lesson?'Yes!':q.leak===2?'They ran two':q.leak?'Quick single':'Dot ball');sfx.clap()}
   }else{
     await flyTo(p,1,q.type==='call'?.3:flightTime(p));
-    if(res==='near'){const[x,z]=toXZ(p.a,p.r*1.12,H),x0=you.g.position.x,z0=you.g.position.z;you.face(x,z).set('run');await tween(.7,k=>{you.at(x0+(x-x0)*k,z0+(z-z0)*k);fly.k=1+k*.12;hitPos(p,fly.k)});you.face(0,SZ).set('ready');shoutOut(q.lesson?'So close':'Two runs');sfx.near()}
+    if(res==='near'){const end=shortOf(p,1.12);hitPos(p,end);const x=ball.position.x,z=ball.position.z,x0=you.g.position.x,z0=you.g.position.z;you.face(x,z).set('run');await tween(.7,k=>{you.at(x0+(x-x0)*k,z0+(z-z0)*k);fly.k=1+k*(end-1);hitPos(p,fly.k)});you.face(0,SZ).set('ready');shoutOut(q.lesson?'So close':'Two runs');sfx.near()}
     else{await flyTo(p,2,p.r<30?1:.6);shoutOut(six(p)?'Six!':'Four!');sfx.groan()}
   }
   showTruth(p)}
@@ -795,8 +797,9 @@ async function faceBall(set,T,drop,les){const g=gen,{fld,gaps,opts}=set;
   if(f){await flyTo(f,1,flightTime(f));manOf(f).set('catch');sfx.take(f);
     if(f.air&&Math.random()<drop){dropped=true;shoutOut('Dropped!');sfx.near();manOf(f).set('sad')}else if(f.air){out=true;shoutOut('Caught!');sfx.groan()}else shoutOut('Stopped');
     const[x,z]=toXZ(f.a,f.r,H);if(f!==p)tag(f.name+' was there',x,z,'bad small',1)}
-  else{runs=gapRuns(p,fld);await flyTo(p,runs>=4?2:runs===2?1.5:1.05,runs>=4?flightTime(p)+.8:flightTime(p));
-    if(runs===2){const q=rider(p,fld);q&&manOf(q).set('run')}
+  else{runs=gapRuns(p,fld);const kEnd=runs>=4?2:shortOf(p,runs===2?1.5:1.05),cut=runs===2&&rider(p,fld);
+    if(cut){hitPos(p,kEnd);const m=manOf(cut),x1=ball.position.x,z1=ball.position.z,x0=m.g.position.x,z0=m.g.position.z;m.face(x1,z1).set('run');tween(flightTime(p),k=>m.at(x0+(x1-x0)*k,z0+(z1-z0)*k)).then(()=>m.set('catch'))}
+    await flyTo(p,kEnd,runs>=4?flightTime(p)+.8:flightTime(p));
     shoutOut(runs===6?'Six!':runs===4?'Four!':runs===2?'Two':'One');runs>=4?sfx.cheer():sfx.clap()}
   showTruth(p);return{p,f,runs,out,dropped}}
 const why=(o,gaps,fld)=>!o.p?`Too slow. The gap was at <b>${gaps.map(low).join('</b> or <b>')}</b>.`:o.f?`${o.f===o.p?`${o.p.name} was standing right there.`:`${o.f.name} was close enough to cover it.`} The gap was at <b>${gaps.map(low).join('</b> or <b>')}</b>.`
@@ -954,7 +957,7 @@ function step(dt,draw=true){clock+=dt;runTweens(dt);frame(dt);
   layTags();placeWent();if(draw)renderer.render(scene,cam)}
 let last=0,run=true;function loop(t){if(!run)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;step(dt);requestAnimationFrame(loop)}
 setHand(1);home();requestAnimationFrame(loop);connect();
-window.SillyPoint={briefAt,riders:(f,k,R)=>riders(f,k,R),setField:l=>setField(l),cam:{bowl:(p,q)=>bowl(p,q),follow:p=>follow(p),flyTo:(p,k,d)=>flyTo(p,k,d),view,want,cam,inset,ball,setTrack:v=>noTrack=!v},ui:k=>sfx.ui(k),batSet,gapSet,gapRuns,X:()=>X,scoutable,cover,sound:()=>({ac,out,SND}),ring:()=>halo.visible,brief,tags:()=>tags.map(t=>[t.e.textContent,!!t.pick]),finish,LEVELS,lineUp,overlaps(){const b=[...document.querySelectorAll('#labels span')].map(e=>[e.textContent,e.getBoundingClientRect()]),o=[];b.forEach(([t,a],i)=>b.slice(i+1).forEach(([u,c])=>{if(a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)o.push(t+'/'+u)}));return o},makeField,rng,field:()=>field,judge,nudge,toXZ,target:()=>fly.p?.id,shout,by,step,stop(){run=false},get M(){return M},POS,miss,toPolar,moveYou};
+window.SillyPoint={hitPos:(p,k)=>hitPos(p,k),six:p=>six(p),shortOf:(p,k)=>typeof shortOf==="function"?shortOf(p,k):k,briefAt,riders:(f,k,R)=>riders(f,k,R),setField:l=>setField(l),cam:{bowl:(p,q)=>bowl(p,q),follow:p=>follow(p),flyTo:(p,k,d)=>flyTo(p,k,d),view,want,cam,inset,ball,setTrack:v=>noTrack=!v},ui:k=>sfx.ui(k),batSet,gapSet,gapRuns,X:()=>X,scoutable,cover,sound:()=>({ac,out,SND}),ring:()=>halo.visible,brief,tags:()=>tags.map(t=>[t.e.textContent,!!t.pick]),finish,LEVELS,lineUp,overlaps(){const b=[...document.querySelectorAll('#labels span')].map(e=>[e.textContent,e.getBoundingClientRect()]),o=[];b.forEach(([t,a],i)=>b.slice(i+1).forEach(([u,c])=>{if(a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)o.push(t+'/'+u)}));return o},makeField,rng,field:()=>field,judge,nudge,toXZ,target:()=>fly.p?.id,shout,by,step,stop(){run=false},get M(){return M},POS,miss,toPolar,moveYou};
 }}
 </script>
 </body>
