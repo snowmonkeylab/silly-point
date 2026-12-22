@@ -57,15 +57,19 @@ button:disabled{opacity:.45;cursor:default}
 #board>div{padding:7px 14px;border-right:2px solid var(--deep);display:flex;flex-direction:column;justify-content:center}
 #board small{font-size:13px;line-height:1.2;color:var(--soft);white-space:nowrap}
 #board b{font:700 25px/1.05 var(--disp);white-space:nowrap}
+#batter.up{animation:up .7s}@keyframes up{0%{color:var(--off);transform:scale(1.35)}100%{transform:scale(1)}}#batter{display:inline-block;transform-origin:right center}
 #over{flex:1;overflow:hidden}
 #pips{display:flex;gap:4px;height:26px;align-items:center}
 #pips>i{font:700 15px/22px var(--disp);width:22px;height:22px;border-radius:50%;text-align:center;box-shadow:inset 0 0 0 2px var(--line);flex:none}
 #pips .w{background:var(--red);box-shadow:none}#pips .r{background:var(--paint);color:var(--deep);box-shadow:none}#pips .d{background:var(--line);box-shadow:none}
 #board button{background:transparent;color:var(--paint);border-radius:0;font-size:15px;padding:8px 12px}#board button:hover{background:#1b4a39}
-@media(max-width:800px){#hand{display:none!important}}
-@media(max-width:600px){#board{flex-wrap:wrap}#board>div{padding:6px 10px}#board>div:first-child{flex:1 1 auto}#board b{font-size:22px}#board small{overflow:hidden;text-overflow:ellipsis}#board button{padding:8px 10px;font-size:14px}
-  /* the over gets a row of its own so all six balls show */
-  #over{order:5;flex:1 0 100%!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:10px;border-top:2px solid var(--deep);border-right:0!important;padding:5px 10px!important}#over small{flex:none}#pips{gap:4px}}
+@media(max-width:800px){
+  /* two rows: score, target and Leave on top; this over and the striker's score underneath */
+  #board{display:grid;grid-template-columns:minmax(0,1fr) auto auto}#board>div{padding:6px 10px}#board b{font-size:22px}#board small{overflow:hidden;text-overflow:ellipsis}#board button{padding:8px 10px;font-size:14px}
+  #quit{grid-column:3;grid-row:1}#over{grid-column:1/3;grid-row:2;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:10px;border-top:2px solid var(--deep);border-right:0!important;padding:5px 10px!important}#over small{flex:none}#pips{gap:4px}
+  #hand{grid-column:3;grid-row:2;justify-content:center;align-items:flex-end;border-top:2px solid var(--deep);border-right:0!important;padding:4px 10px!important}#hand small{display:none}#hand b{font-size:20px}}
+@media(max-width:420px){#over small{display:none}}
+@media(max-width:340px){#pips{gap:2px}#pips>i{width:18px;height:18px;font-size:12px;line-height:18px}#hand b{font-size:17px}#hand{padding:4px 6px!important}#over{padding:5px 6px!important}}
 </style>
 <button id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><g id="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18.5 7a7 7 0 0 1 0 10"/></g><path id="cross" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" hidden/></svg></button>
 <header id="board" hidden>
@@ -99,6 +103,7 @@ button:disabled{opacity:.45;cursor:default}
 .map{width:100%;max-width:min(300px,34vh);display:block;margin-inline:auto}
 .todo{list-style:none;counter-reset:n;margin:6px 0 8px!important;padding:0!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px 12px}.todo li{counter-increment:n;color:var(--paint);display:flex;gap:8px;align-items:center;line-height:1.2}.todo li::before{content:counter(n);flex:none;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:700 16px/24px var(--disp);text-align:center}.todo .some::before{background:var(--off);color:#2b2000}
 .card{border-collapse:collapse;width:100%;font-size:16px}.card td{padding:6px 4px;border-bottom:1px solid var(--line)}.card td span{color:var(--soft);font-size:14px}.card td:nth-child(2){font:700 22px/1 var(--disp);text-align:right}.card td:last-child{color:var(--soft);text-align:right;width:5.5em}
+.who{font-size:16px;color:var(--soft)}.who b{color:var(--paint)}
 .wentp{font-size:17px;color:var(--soft)}.wentp b{display:block;font:700 34px/1.05 var(--disp);color:var(--paint)}
 .ok{color:#8be3a8}.no{color:#ff9aa4}
 .bar{height:10px;border-radius:5px;background:var(--deep);overflow:hidden}.bar i{display:block;height:100%;background:var(--off)}
@@ -820,7 +825,7 @@ function board(st){const x=X,bat=st.side==='you',name=bat?'You':x.opp,cap=name.c
   else if(x.lv.inns>1&&x.done.length){$('#needL').textContent=mine>=other?'Lead by':'Trail by';$('#needV').textContent=Math.abs(mine-other)}
   else{$('#needL').textContent='Overs';$('#needV').textContent=`${ov(st.n)} of ${x.lv.overs}`}
   $('#overL').textContent=`Over ${Math.min(x.lv.overs,Math.floor(st.n/6)+1)} of ${x.lv.overs}`;const k=st.n&&st.n%6===0&&st.hold?6:st.n%6;pips(st.log.slice(st.n-k,st.n),6);
-  $('#batter').textContent=`${st.names[st.bat].split(' ')[0]} ${st.br?.[st.bat]||0}*`}
+  const bt=$('#batter'),txt=`${st.names[st.bat].split(' ')[0]} ${st.br?.[st.bat]||0}*`;if(bt.textContent!==txt){const up=bt.dataset.who==st.side+st.bat&&(st.br?.[st.bat]||0)>+(bt.dataset.r||0);bt.textContent=txt;bt.dataset.who=st.side+st.bat;bt.dataset.r=st.br?.[st.bat]||0;if(up){bt.classList.remove('up');void bt.offsetWidth;bt.classList.add('up')}}}
 // each batter's runs and balls; returns 50 or 100 when this ball takes them past it
 function credit(st,runs){const i=st.bat,was=st.br[i]||0;st.br[i]=was+runs;st.bf[i]=(st.bf[i]||0)+1;return[100,50].find(m=>was<m&&st.br[i]>=m)||0}
 const top=d=>{let b=-1;for(const i in d.br)if(b<0||d.br[i]>d.br[b])b=i;return b<0?'':`${d.names[b].split(' ')[0]} ${d.br[b]}${+b===d.bat&&d.wk<10?'*':''}`};
@@ -835,6 +840,7 @@ async function milestone(st,m){const g=gen,i=st.bat,name=st.names[i],ours=st.sid
   shoutOut(m===100?'Hundred!':'Fifty!');sfx.cheer();if(m===100)setTimeout(()=>sfx.cheer(),900);if(ours)burst(m===100?400:160);
   html(`<p class="soft">${ours?'Your batter':X.opp.charAt(0).toUpperCase()+X.opp.slice(1)}</p><h2>${name} ${m===100?'brings up a hundred!':'raises the bat for fifty'}</h2><p>${runs} off ${balls} balls${m===100?'. A century in a short-form innings takes some doing.':'.'} ${ours?'The crowd are on their feet.':'Your fielders join in the applause, as they should.'}</p><button class="red" data-v="go">Play on</button>`);
   await choose();if(g!==gen)return;restBat();batter.set('stand');non.set('stand');men.forEach(f=>f.set('ready'))}
+const line=(st,out)=>{const i=st.bat,n=st.names[i],r=st.br[i]||0,b=st.bf[i]||0;return`<p class="who"><b>${n}</b> ${out?`out for ${r}`:`${r} not out`} off ${b} ${b===1?'ball':'balls'}</p>`};
 function card(){return`<table class="card"><tbody>${X.done.map(d=>`<tr><td>${d.side==='you'?'You':X.opp.charAt(0).toUpperCase()+X.opp.slice(1)}${X.lv.inns>1?` <span>${['1st','2nd'][d.k]}</span>`:''}${top(d)?`<br><span>Top score: ${top(d)}</span>`:''}</td><td>${d.wk}/${d.runs}</td><td>${ov(d.n)} ov</td></tr>`).join('')}</tbody></table>`}
 
 async function batInnings(lv,st,R){const g=gen,list=POS.filter(p=>lv.nets.includes(p.net)&&p.id!=='wk');tintTo=.4;
@@ -842,7 +848,7 @@ async function batInnings(lv,st,R){const g=gen,list=POS.filter(p=>lv.nets.includ
     const set=batSet(list,R,lv.bat),o=await faceBall(set,lv.bat.T,lv.bat.drop);if(!o)return null;
     st.n++;st.runs+=o.runs;const ms=credit(st,o.runs);if(o.out)st.wk++;st.log.push(o.out?'W':o.runs);st.hold=1;board(st);if(o.p)X.seen.push({p:o.p,ok:!o.f});
     if(ms){await wait(1.2);await milestone(st,ms);if(g!==gen)return null}
-    html(`<p class="wentp">${o.p?`Went to <b>${o.p.name}</b>`:'Played and missed'}</p><h2 class="${o.f||!o.p?'no':'ok'}">${o.out?'Out, caught':o.dropped?(lv.inns>1?'Fell just short of him. Dot ball':'Dropped! Dot ball'):o.f||!o.p?'Dot ball':o.runs+(o.runs>1?' runs':' run')}</h2><p>${why(o,set.gaps,set.fld)}</p>${o.f||!o.p?'<button class="red" data-v="go">Next ball</button>':''}`);
+    html(`<p class="wentp">${o.p?`Went to <b>${o.p.name}</b>`:'Played and missed'}</p>${line(st,o.out)}<h2 class="${o.f||!o.p?'no':'ok'}">${o.out?'Out, caught':o.dropped?(lv.inns>1?'Fell just short of him. Dot ball':'Dropped! Dot ball'):o.f||!o.p?'Dot ball':o.runs+(o.runs>1?' runs':' run')}</h2><p>${why(o,set.gaps,set.fld)}</p>${o.f||!o.p?'<button class="red" data-v="go">Next ball</button>':''}`);
     if(o.f||!o.p)await choose();else await wait(2);if(g!==gen)return null;if(o.out)st.bat=(st.bat+1)%12;st.hold=0}
   return st}
 
@@ -857,9 +863,9 @@ async function bowlInnings(lv,st,R){const g=gen,list=POS.filter(p=>lv.nets.inclu
     st.n++;st.runs+=runs;const ms=credit(st,runs);if(wkt)st.wk++;st.log.push(wkt?'W':runs);st.hold=1;board(st);if(!r.ok)due.push({at:st.n+2,p});
     if(ms){await wait(1);await milestone(st,ms);if(g!==gen)return null}
     const who=st.names[st.bat];
-    if(r.ok){html(`<p class="wentp">Went to <b>${p.name}</b></p><h2 class="ok">${wkt?`${who} is gone`:pinch?`Saved, but they ran ${two?'two':'one'}`:'Dot ball'}</h2><p>${wkt?(p.air?p.id==='wk'?'Caught behind. Safe gloves.':`Caught at ${low(p)}.`:`Run out from ${low(p)}.`):pinch?`Good fielding at ${low(p)}, but ${who} was quick between the wickets${two?' and came back for the second':''}.`:`Saved at ${low(p)}. ${q.type==='call'?'Call it sooner for the wicket.':r.note?'':'Closer to the exact spot takes the wicket.'}`}${r.note&&!wkt?' '+r.note:''}</p>`);
+    if(r.ok){html(`<p class="wentp">Went to <b>${p.name}</b></p>${line(st,wkt)}<h2 class="ok">${wkt?`${who} is gone`:pinch?`Saved, but they ran ${two?'two':'one'}`:'Dot ball'}</h2><p>${wkt?(p.air?p.id==='wk'?'Caught behind. Safe gloves.':`Caught at ${low(p)}.`:`Run out from ${low(p)}.`):pinch?`Good fielding at ${low(p)}, but ${who} was quick between the wickets${two?' and came back for the second':''}.`:`Saved at ${low(p)}. ${q.type==='call'?'Call it sooner for the wicket.':r.note?'':'Closer to the exact spot takes the wicket.'}`}${r.note&&!wkt?' '+r.note:''}</p>`);
       if(wkt)st.bat=(st.bat+1)%12;await wait(wkt?2:1.7);if(g!==gen)return null}
-    else{html(`<p class="wentp">Went to <b>${p.name}</b></p><h2 class="no">${runs} runs</h2><p>${r.why}</p><p class="soft"><b>${p.name}.</b> ${p.tip}</p><button class="red" data-v="go">Next ball</button>`);await choose();if(g!==gen)return null}
+    else{html(`<p class="wentp">Went to <b>${p.name}</b></p>${line(st,false)}<h2 class="no">${runs} runs</h2><p>${r.why}</p><p class="soft"><b>${p.name}.</b> ${p.tip}</p><button class="red" data-v="go">Next ball</button>`);await choose();if(g!==gen)return null}
     st.hold=0}
   return st}
 
