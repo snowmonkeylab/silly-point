@@ -27,12 +27,14 @@ python3 -m http.server 8000
 
 **Matches.** A coin toss, then a real innings each way, scored the Australian way (wickets/runs). Results are given as runs, wickets or an innings.
 
-| Level | Opponent | Format | Opens when you |
+Before each match you pick your side, and your kit takes its colours: made-up villages and counties for the first two levels, the cricketing nations for a Test, and England or Australia for The Ashes. Your opponents are drawn from the rest.
+
+| Level | Sides to pick from | Format | Opens when you |
 |---|---|---|---|
-| Village green | Little Wickham | 1 innings each, 3 overs | pass stages 1 and 2 |
-| County | Wessex | 1 innings each, 4 overs | pass stages 1 to 5 and win at Village green |
-| Test match | the Tourists | 2 innings each, 3 overs | pass all seven stages and win at County |
-| The Ashes | England | 2 innings each, 4 overs | win a Test match |
+| Village green | six villages, from Little Wickham to Snorebury Parva | 1 innings each, 3 overs | pass stages 1 and 2 |
+| County | six counties, from Wessex to Lyonesse | 1 innings each, 4 overs | pass stages 1 to 5 and win at Village green |
+| Test match | twelve nations | 2 innings each, 3 overs | pass all seven stages and win at County |
+| The Ashes | England or Australia | 2 innings each, 4 overs | win a Test match |
 
 Batting: lofted down the ground or over cover and midwicket into an empty spot is six, a gap to the rope is four, and a fielder on the rope nearby cuts it to two. Hit a fielder and it is a dot ball, or out if the ball was in the air.
 
