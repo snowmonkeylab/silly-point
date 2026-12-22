@@ -178,10 +178,10 @@ const NETS=[
 // wkt = chance a quick right answer is a wicket. Tuned by simulating thousands of matches.
 // Batting (bat): deep = fielders on the rope, n = names to choose from, two = chance of two gaps to find, near = wrong options sit right beside the gap, drop = chance they drop a catch.
 const LEVELS=[
- {id:'vil',t:'Village green',opp:'Little Wickham',need:2,inns:1,overs:3,d:'One innings each, 3 overs. Big gaps, generous time, and they drop catches.',nets:[1,2],T:9,P:20,place:.3,read:0,marks:1,hints:2,wkt:.3,leak:.6,bat:{two:.4,near:0,drop:.5,T:10}},
- {id:'cty',t:'County',opp:'Wessex',after:'vil',need:5,inns:1,overs:4,d:'One innings each, 4 overs. Fielders on the rope and batters who run hard.',nets:[1,2,3,4,5],T:7,P:15,place:.4,read:0,hints:2,wkt:.3,leak:.75,leak2:.3,bat:{two:.35,near:1,drop:.25,n:5,deep:4,T:8}},
- {id:'tst',t:'Test match',opp:'the Tourists',after:'cty',need:7,inns:2,overs:3,d:'Two innings each, 3 overs a time. All 35 positions, tight fields and quick batters.',nets:[1,2,3,4,5,6,7],T:7,P:16,place:.3,read:0,hints:2,wkt:.25,leak:.9,leak2:.55,bat:{two:.15,near:1,drop:.1,n:5,deep:5,T:7}},
- {id:'ash',t:'The Ashes',opp:'England',after:'tst',need:7,inns:2,overs:4,d:'Two innings each, 4 overs a time. No ring to show where it’s going, one hint, and nothing dropped.',nets:[1,2,3,4,5,6,7],T:7,P:13,place:.35,read:0,hints:1,wkt:.18,late:.55,tough:1,sharp:.5,leak:.92,leak2:.65,bat:{two:0,near:1,drop:0,n:6,deep:5,T:7.5},names:['Nigel Drizzle','Monty Crumpet','Barnaby Thwack','Percy Forwardpress','Giles Umbrella','Hattie Teabreak','Rupert Longstop','Winnie Wobbleseam','Alfie Nudge','Cecily Coverdrive','Stan Stonewall','Dickie Drizzle']}
+ {id:'vil',t:'Village green',opp:'Little Wickham',need:2,inns:1,overs:3,d:'One innings each, 3 overs. Big gaps, generous time, and they drop catches.',nets:[1,2],T:9,P:20,place:.3,read:0,marks:1,hints:2,wkt:.3,leak:.6,bat:{two:.4,near:0,drop:.4,T:10}},
+ {id:'cty',t:'County',opp:'Wessex',after:'vil',need:5,inns:1,overs:4,d:'One innings each, 4 overs. Fielders on the rope and batters who run hard.',nets:[1,2,3,4,5],T:7,P:15,place:.4,read:0,hints:2,wkt:.3,leak:.9,leak2:.4,bat:{two:.35,near:1,drop:.25,n:5,deep:5,T:8}},
+ {id:'tst',t:'Test match',opp:'the Tourists',after:'cty',need:7,inns:2,overs:3,d:'Two innings each, 3 overs a time. All 35 positions, tight fields and quick batters.',nets:[1,2,3,4,5,6,7],T:7,P:16,place:.3,read:0,hints:2,wkt:.39,leak:.9,leak2:.55,bat:{two:.15,near:1,drop:.15,n:5,deep:5,T:7}},
+ {id:'ash',t:'The Ashes',opp:'England',after:'tst',need:7,inns:2,overs:4,d:'Two innings each, 4 overs a time. No ring to show where it’s going, and one hint.',nets:[1,2,3,4,5,6,7],T:7,P:13,place:.35,read:0,hints:1,wkt:.3,late:.55,tough:1,sharp:.5,leak:.92,leak2:.65,bat:{two:0,near:1,drop:.4,n:6,deep:5,T:7.5},names:['Nigel Drizzle','Monty Crumpet','Barnaby Thwack','Percy Forwardpress','Giles Umbrella','Hattie Teabreak','Rupert Longstop','Winnie Wobbleseam','Alfie Nudge','Cecily Coverdrive','Stan Stonewall','Dickie Drizzle']}
 ];
 const BATTERS=['Dusty Crease','Chip Overslip','Peg Middlestump','Wally Blockhole','Bails McGee','Matilda Longhop','Reg Nightwatch','Flo Switch-Hit','Barney Yorkworth','Dot Balls','Clem Frontfoot','Rosie Cherry'];
 
@@ -799,7 +799,7 @@ async function faceBall(set,T,drop,les){const g=gen,{fld,gaps,opts}=set;
   const p=by[v];if(!p){shoutOut('Beaten');return{p:null,f:null,runs:0,out:false}}
   shot('bowl');await bowl(p,true);follow(p);const f=cover(p,fld);let runs=0,out=false,dropped=false;
   if(f){await flyTo(f,1,flightTime(f));manOf(f).set('catch');sfx.take(f);
-    if(f.air&&Math.random()<drop){dropped=true;shoutOut('Dropped!');sfx.near();manOf(f).set('sad')}else if(f.air){out=true;shoutOut('Caught!');sfx.groan()}else shoutOut('Stopped');
+    if(f.air&&Math.random()<drop){dropped=true;shoutOut(X?.lv.inns>1?'Just short':'Dropped!');sfx.near();manOf(f).set('sad')}else if(f.air){out=true;shoutOut('Caught!');sfx.groan()}else shoutOut('Stopped');
     const[x,z]=toXZ(f.a,f.r,H);if(f!==p)tag(f.name+' was there',x,z,'bad small',1)}
   else{runs=gapRuns(p,fld);const kEnd=runs>=4?2:shortOf(p,runs===2?1.5:1.05),cut=runs===2&&rider(p,fld);
     if(cut){hitPos(p,kEnd);const m=manOf(cut),x1=ball.position.x,z1=ball.position.z,x0=m.g.position.x,z0=m.g.position.z;m.face(x1,z1).set('run');tween(flightTime(p),k=>m.at(x0+(x1-x0)*k,z0+(z1-z0)*k)).then(()=>m.set('catch'))}
@@ -826,7 +826,7 @@ async function batInnings(lv,st,R){const g=gen,list=POS.filter(p=>lv.nets.includ
   while(st.n<st.balls&&st.wk<10&&(st.target==null||st.runs<st.target)){board(st);
     const set=batSet(list,R,lv.bat),o=await faceBall(set,lv.bat.T,lv.bat.drop);if(!o)return null;
     st.n++;st.runs+=o.runs;if(o.out)st.wk++;st.log.push(o.out?'W':o.runs);st.hold=1;board(st);if(o.p)X.seen.push({p:o.p,ok:!o.f});
-    html(`<p class="wentp">${o.p?`Went to <b>${o.p.name}</b>`:'Played and missed'}</p><h2 class="${o.f||!o.p?'no':'ok'}">${o.out?'Out, caught':o.dropped?'Dropped! Dot ball':o.f||!o.p?'Dot ball':o.runs+(o.runs>1?' runs':' run')}</h2><p>${why(o,set.gaps,set.fld)}</p>${o.f||!o.p?'<button class="red" data-v="go">Next ball</button>':''}`);
+    html(`<p class="wentp">${o.p?`Went to <b>${o.p.name}</b>`:'Played and missed'}</p><h2 class="${o.f||!o.p?'no':'ok'}">${o.out?'Out, caught':o.dropped?(lv.inns>1?'Fell just short of him. Dot ball':'Dropped! Dot ball'):o.f||!o.p?'Dot ball':o.runs+(o.runs>1?' runs':' run')}</h2><p>${why(o,set.gaps,set.fld)}</p>${o.f||!o.p?'<button class="red" data-v="go">Next ball</button>':''}`);
     if(o.f||!o.p)await choose();else await wait(2);if(g!==gen)return null;st.hold=0}
   return st}
 

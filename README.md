@@ -47,16 +47,16 @@ Bowling: a quick, right answer can take a wicket, a right one keeps it tight, a 
 Each level's settings sit in the `LEVELS` array near the top of the script:
 
 - **When you bowl:** `T` and `P` are seconds to name or place a fielder. `leak` and `leak2` are the chances their batter still takes one or two off a right answer. `wkt` is the chance a quick, right answer is a wicket.
-- **When you bat:** `bat.n` is how many names you choose from, `bat.deep` how many fielders stand on the rope, `bat.two` the chance of two gaps, and `bat.drop` the chance a catch goes down.
+- **When you bat:** `bat.n` is how many names you choose from, `bat.deep` how many fielders stand on the rope, `bat.two` the chance of two gaps, and `bat.drop` the chance a mishit to a fielder is not caught (dropped at the lower levels, falls short at the top).
 
 The values were tuned by simulating thousands of matches per level, so that you have about an even chance of winning if you know roughly this share of the positions:
 
 | Level | Even chance at about |
 |---|---|
 | Village green | 47% |
-| County | 58% |
-| Test match | 69% |
-| The Ashes | 74% |
+| County | 56% |
+| Test match | 67% |
+| The Ashes | 73% |
 
 ## Saving progress
 
