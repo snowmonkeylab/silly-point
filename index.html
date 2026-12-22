@@ -186,7 +186,7 @@ const LEVELS=[
  {id:'vil',t:'Village green',need:2,inns:1,overs:3,d:'One innings each, 3 overs. Big gaps, generous time, and they drop catches.',nets:[1,2],T:9,P:20,place:.3,read:0,marks:1,hints:2,wkt:.3,leak:.6,bat:{two:.4,near:0,drop:.4,T:10}},
  {id:'cty',t:'County',after:'vil',need:5,inns:1,overs:4,d:'One innings each, 4 overs. Fielders on the rope and batters who run hard.',nets:[1,2,3,4,5],T:7,P:15,place:.4,read:0,hints:2,wkt:.3,leak:.9,leak2:.4,bat:{two:.35,near:1,drop:.25,n:5,deep:5,T:8}},
  {id:'tst',t:'Test match',after:'cty',need:7,inns:2,overs:3,d:'Two innings each, 3 overs a time. All 35 positions, tight fields and quick batters.',nets:[1,2,3,4,5,6,7],T:7,P:16,place:.3,read:0,hints:2,wkt:.39,leak:.9,leak2:.55,bat:{two:.15,near:1,drop:.15,n:5,deep:5,T:7}},
- {id:'ash',t:'The Ashes',after:'tst',need:7,inns:2,overs:4,d:'Two innings each, 4 overs a time. No ring to show where it’s going, and one hint.',nets:[1,2,3,4,5,6,7],T:7,P:13,place:.35,read:0,hints:1,wkt:.3,late:.55,tough:1,sharp:.5,leak:.92,leak2:.65,bat:{two:0,near:1,drop:.4,n:6,deep:5,T:7.5},names:['Nigel Drizzle','Monty Crumpet','Barnaby Thwack','Percy Forwardpress','Giles Umbrella','Hattie Teabreak','Rupert Longstop','Winnie Wobbleseam','Alfie Nudge','Cecily Coverdrive','Stan Stonewall','Dickie Drizzle']}
+ {id:'ash',t:'The Ashes',after:'tst',need:7,inns:2,overs:4,d:'Two innings each, 4 overs a time. No ring to show where it’s going, and one hint.',nets:[1,2,3,4,5,6,7],T:7,P:13,place:.35,read:0,hints:1,wkt:.3,late:.55,tough:1,sharp:.5,leak:.92,leak2:.65,bat:{two:0,near:1,drop:.4,n:6,deep:5,T:7.5}}
 ];
 // [name, shirt, cap]. Made-up villages and counties, all puns; real nations for Tests; the two old rivals for The Ashes
 const TEAMS={
@@ -195,8 +195,8 @@ const TEAMS={
  tst:[['Australia','#f2c200','#0b5d1e'],['England','#1f3a93','#12224f'],['India','#1e5bd8','#0d2f78'],['New Zealand','#1c1c1c','#000000'],['South Africa','#007a4d','#004d2f'],['Pakistan','#0b6e2b','#064018'],['Sri Lanka','#1f4ea3','#12224f'],['West Indies','#7b1830','#4a0e1d'],['Bangladesh','#006a4e','#b5121b'],['Afghanistan','#1a5fb4','#0c2f5c'],['Ireland','#169b62','#0b5a37'],['Zimbabwe','#d40000','#7a0000']],
  ash:[['Australia','#f2c200','#0b5d1e'],['England','#1f3a93','#12224f']]};
 const team=t=>({n:t[0],c:t[1],k:t[2]});
-const OURS=['Sam Straightbat','Kev Cutshot','Lachie Legglance','Tom Toe-end','Benji Backfoot','Ollie Onside','Mick Middleton','Hamish Hook','Jack Jumpdown','Ned Nightwatch','Archie Armball','Fergus Follow-on'];
-const BATTERS=['Dusty Crease','Chip Overslip','Peg Middlestump','Wally Blockhole','Bails McGee','Matilda Longhop','Reg Nightwatch','Flo Switch-Hit','Barney Yorkworth','Dot Balls','Clem Frontfoot','Rosie Cherry'];
+// every batter, both sides: dealt fresh each match, twelve a side, no one playing for both
+const NAMES=['Dusty Crease','Chip Overslip','Peg Middlestump','Wally Blockhole','Bails McGee','Matilda Longhop','Reg Nightwatch','Flo Switch-Hit','Barney Yorkworth','Dot Balls','Clem Frontfoot','Rosie Cherry','Sam Straightbat','Kev Cutshot','Ollie Onside','Hamish Hook','Archie Armball','Fergus Follow-on','Hattie Teabreak','Winnie Wobbleseam','Percy Forwardpress','Rupert Longstop','Cecily Coverdrive','Stan Stonewall','Alfie Nudge','Barnaby Thwack','Rob Runout','Owen Overthrow','Penny Pavilion','Duncan Duck','Billy Bouncer','Stu Stumping','Gus Googly','Ivor Inswinger','Harry Hat-trick','Nick Edgeworth','Lenny Legbye','Wanda Wide','Norm No-ball','Sid Sightscreen','Max Maximum','Barry Boundary','Shane Slogsweep','Polly Popcrease','Fran Followthrough'];
 
 const clampA=a=>((a+540)%360)-180;
 function toXZ(a,r,h){return [-Math.sin(a*RAD)*r*h, SZ+Math.cos(a*RAD)*r]}
@@ -759,7 +759,7 @@ function score(){const b=M.balls-M.n;$('#scL').textContent=duel?`Captain ${M.who
 
 function innings(lv,seed,who,first){return(async()=>{
   reset();chrome(true);const R=rng(seed),list=POS.filter(p=>lv.nets.includes(p.net)&&p!==by.wk);lv.o=duel?2:lv.overs;
-  M={lv,all:duel?10:lv.wkts||10,balls:lv.o*6,n:0,runs:0,wk:0,hints:lv.hints||2,log:[],who,first,seen:[],streak:0,bat:0,last:null};const names=shuffle(lv.names||BATTERS,R);
+  M={lv,all:duel?10:lv.wkts||10,balls:lv.o*6,n:0,runs:0,wk:0,hints:lv.hints||2,log:[],who,first,seen:[],streak:0,bat:0,last:null};const names=shuffle(NAMES,R);
   tintTo=lv.marks?.55:0;flip=0;setHand(1);setField(makeField(by.mo,R,true));shot('wide');score();$('#batter').textContent=names[0];
   html(duel?`<h2>Captain ${who+1}, your field</h2><p>${who?`Captain 1 took ${first.wk} for ${first.runs}. Concede fewer to win. You get exactly the same 12 balls.`:'12 balls each, and you both face the same ones. Fewest runs conceded wins, and wickets break a tie.'}</p><button class="red" data-v="go">Lead them out</button>`
    :`<h2>Defend ${lv.target-1}</h2><p>They need ${lv.target} off ${M.balls}${M.all>10?' across two innings. Take all 20 wickets to finish it early':''}. Name the fielder or fill the gap.</p><ul><li>Quick and right: <b>wicket</b></li><li>Right: <b>dot ball</b></li><li>Near the spot: <b>two</b></li><li>Wrong or too slow: <b>four or six</b></li></ul>${lv.late?'<p><b>Watch the ball.</b> The ring only appears late, after the chance of a wicket has gone.</p>':''}<p class="soft">When you miss, the clock stops so you can see why, and that position comes back.</p><button class="red" data-v="go">Lead them out</button>`);
@@ -887,7 +887,7 @@ async function bowlInnings(lv,st,R){const g=gen,list=POS.filter(p=>lv.nets.inclu
   return st}
 
 async function playMatch(lv,us,them){reset();chrome(true);flip=0;setHand(1);const g=gen,R=Math.random,opp=them.n,Opp=opp.charAt(0).toUpperCase()+opp.slice(1);
-  X={lv,opp,us:us.n,tot:{you:0,opp:0},done:[],seen:[]};const eng=lv.id==='ash'&&us.n==='England';dress(DEF,them);M={hints:2};
+  X={lv,opp,us:us.n,tot:{you:0,opp:0},done:[],seen:[]};dress(DEF,them);M={hints:2};
   setField(makeField(by.mo,R,true));shot('home');tintTo=0;
   $('#scL').textContent=lv.t;$('#scV').textContent='Toss';$('#needL').textContent='Format';$('#needV').textContent=lv.inns>1?`2 innings, ${lv.overs} overs`:`${lv.overs} overs`;$('#overL').textContent='';pips([],0,0);$('#batter').textContent='';
   html(`<h2>${lv.t}: ${us.n} v ${opp}</h2><p>${lv.inns>1?`Two innings each, ${lv.overs} overs an innings. Most runs across both innings wins.`:`One innings each, ${lv.overs} overs a side. You have 10 wickets.`}</p><p>The captains are out in the middle. Call it.</p><div class="row"><button class="red" data-v="h">Heads</button><button class="red" data-v="t">Tails</button></div>`);
@@ -898,7 +898,7 @@ async function playMatch(lv,us,them){reset();chrome(true);flip=0;setHand(1);cons
   for(let i=0;i<all;i++){const side=order[i%2],other=order[(i+1)%2],k=i>>1,last=i===all-1;
     const target=last?X.tot[other]-X.tot[side]+1:null;
     if(last&&target<=0){result={w:side,how:`by an innings and ${1-target} ${1-target===1?'run':'runs'}`};break} // already ahead with an innings to spare
-    X.ours??=shuffle(eng?lv.names:OURS,R);const names=side==='you'?X.ours:(X.theirs??=shuffle(eng?OURS:lv.names||BATTERS,R)),st={side,k,runs:0,wk:0,n:0,balls:lv.overs*6,target,log:[],bat:0,names,br:{},bf:{}};
+    if(!X.ours){const d=shuffle(NAMES,R);X.ours=d.slice(0,12);X.theirs=d.slice(12,24)}const names=side==='you'?X.ours:X.theirs,st={side,k,runs:0,wk:0,n:0,balls:lv.overs*6,target,log:[],bat:0,names,br:{},bf:{}};
     if(side==='you')dress(us,them);else dress(them,us);
     clearTags();went();setField(makeField(by.mo,R,true));shot('wide');board(st);
     const head=i===0?`${side==='you'?'You bat':`${Opp} bat`} first`:target!=null?`${side==='you'?'You need':`${Opp} need`} ${target} to win`:lv.inns>1?`${side==='you'?'Your':`${Opp}’${Opp.endsWith('s')?'':'s'}`} ${['first','second'][k]} innings`:'';
