@@ -587,7 +587,11 @@ function hitPos(p,k){const big=six(p),[x,z]=toXZ(p.a,p.r,H),[ex,ez]=toXZ(p.a,dee
 const fly={p:null,k:0};
 // how far along a hit can go and still stop well inside the rope
 function shortOf(p,kMax){const at=k=>{hitPos(p,k);return Math.hypot(ball.position.x,ball.position.z)};if(at(kMax)<=ROPE-4)return kMax;let lo=1,hi=kMax;for(let i=0;i<20;i++){const m=(lo+hi)/2;at(m)<=ROPE-4?lo=m:hi=m}return lo}
-const flyTo=(p,k1,d)=>{const k0=fly.p===p?fly.k:0;fly.p=p;return tween(d,u=>{fly.k=k0+(k1-k0)*u;hitPos(p,fly.k)})};
+// A six is one clean arc from wherever the ball is now into the crowd: no dip at the fielder's spot on the way
+const flyTo=(p,k1,d)=>{const k0=fly.p===p?fly.k:0;fly.p=p;
+  if(k1>=2&&six(p)){hitPos(p,k0);const S=ball.position.clone(),[ex,ez]=toXZ(p.a,deepR(p.a)+18,H),E={x:ex,y:.5,z:ez},peak=Math.max(S.y+6,17),C={x:(S.x+ex)/2,y:2*peak-(S.y+E.y)/2,z:(S.z+ez)/2};
+    return tween(d,u=>{fly.k=k0+(k1-k0)*u;const a=(1-u)**2,b=2*u*(1-u),c=u*u;ball.position.set(a*S.x+b*C.x+c*E.x,a*S.y+b*C.y+c*E.y,a*S.z+b*C.z+c*E.z)})}
+  return tween(d,u=>{fly.k=k0+(k1-k0)*u;hitPos(p,fly.k)})};
 const flightTime=p=>.45+p.r/60;
 const cordon=p=>p.net===3||p.id==='wk',viewFor=ps=>ps.every(cordon)?'slips':ps.every(p=>p.r<20)?'near':'wide';
 function follow(p){if(p.r<20){const[x,z]=toXZ(p.a,p.r,H);shot(viewFor([p]),{x:x/2,z:(z+SZ)/2,R:Math.max(10,Math.hypot(x,z-SZ)/2+7)})}else shot(viewFor([p]));keeperTag(p)}
