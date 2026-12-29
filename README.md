@@ -1,5 +1,7 @@
 # Silly Point
 
+**Play it:** https://snowmonkeylab.github.io/silly-point/
+
 ![Silly Point](thumb.jpg)
 
 A 3D cricket game that teaches the names of the fielding positions. You learn them in the nets, then captain a side through real matches: win the toss, bat an innings, bowl an innings.
