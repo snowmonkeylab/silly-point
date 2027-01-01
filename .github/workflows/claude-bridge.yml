@@ -1,0 +1,26 @@
+# Wakes the Claude worker on issue, PR and review events.
+# All logic lives in snowmonkeylab/claude-workflow (.github/workflows/bridge.yml).
+# Needs repo secrets CLAUDE_ROUTINE_FIRE_URL and CLAUDE_ROUTINE_TOKEN.
+
+name: Claude bridge
+
+on:
+  issues:
+    types: [labeled]
+  pull_request:
+    types: [labeled, closed]
+  pull_request_review:
+    types: [submitted]
+
+concurrency:
+  group: claude-${{ github.event_name }}-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request_review' }}
+
+permissions: {}
+
+jobs:
+  bridge:
+    uses: snowmonkeylab/claude-workflow/.github/workflows/bridge.yml@main
+    secrets:
+      CLAUDE_ROUTINE_FIRE_URL: ${{ secrets.CLAUDE_ROUTINE_FIRE_URL }}
+      CLAUDE_ROUTINE_TOKEN: ${{ secrets.CLAUDE_ROUTINE_TOKEN }}
