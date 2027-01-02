@@ -1,7 +1,7 @@
 # CLAUDE.md — silly-point
 
-Instructions for every Claude session in this repo: the cloud worker, Claude Code on
-James's machine, and Claude in chat.
+Instructions for every Claude session in this repo: the cloud worker, local
+Claude Code, and Claude in chat.
 
 **Merging to `main` deploys.** GitHub Pages serves `main` at
 https://snowmonkeylab.github.io/silly-point/, so a merged PR is live for players
