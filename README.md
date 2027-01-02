@@ -44,7 +44,7 @@ Every batter's runs are tracked. A fifty or a hundred stops play for a celebrati
 
 Bowling: a quick, right answer can take a wicket, a right one keeps it tight, a wrong one goes to the boundary.
 
-**Your record.** On *Pick your match*, each level you have played shows matches played, matches won and your best score, which is your highest total in a single innings. Abandoned matches and Two captains games don't count.
+**Your record.** On *Pick your match*, each level you have played shows matches played, matches won and your best winning margins, such as `Best: by 45 runs · by 8 wkts`. As in the record books, the biggest wins by an innings, by runs and by wickets are kept separately, and only the types you have won by are shown. Abandoned matches and Two captains games don't count.
 
 **Two captains.** A shared-screen fielding contest: both players face the same 12 balls and the fewest runs conceded wins.
 
