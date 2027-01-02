@@ -98,7 +98,7 @@ button:disabled{opacity:.45;cursor:default}
 #clock.slow i{background:var(--soft)}#clock u{position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--red)}
 .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;background:var(--deep);color:var(--paint);padding:10px 14px;align-items:center}
 .pick[aria-disabled=true]{opacity:.6;cursor:not-allowed}.side b{display:flex;align-items:center;gap:10px}.side i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--paint)}.nope{animation:nope .3s}@keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.pick.main:first-child{background:var(--red)}.pick.main:first-child span{color:#ffe3e6}.pick.main:first-child:hover{background:#e23a4b}#saved{font-size:14px}.pick:hover:not([aria-disabled=true]){background:#1b4a39}.pick b{font:700 22px/1.1 var(--disp)}.pick span{font-size:15px;font-weight:400;color:var(--soft);line-height:1.35;grid-column:1}
-.pick em{font:700 18px/1 var(--disp);color:var(--off);grid-row:1/3;grid-column:2;text-align:right}.pick .rec{font-size:17px;grid-row:3;grid-column:1/-1;text-align:left;margin-top:4px}
+.pick em{font:700 18px/1 var(--disp);color:var(--off);grid-row:1/3;grid-column:2;text-align:right}.pick .rec{font-size:17px;grid-row:3;grid-column:1/-1;text-align:left;margin-top:4px}.rec i{font-style:normal}.rec .sm{display:none}@media(max-width:409px),(min-width:900px){.rec .lg{display:none}.rec .sm{display:inline}}@media(max-width:350px){.pick .rec{font-size:16px}}
 .seg{display:flex;gap:0;background:var(--deep);border-radius:6px;padding:3px}.seg button{flex:1 1 0!important;background:transparent;color:var(--soft);padding:8px 6px;font-size:15px;min-height:44px}.seg button[aria-pressed=true]{background:var(--paint);color:var(--deep)}
 .map{width:100%;max-width:min(300px,34vh);display:block;margin-inline:auto}
 .todo{list-style:none;counter-reset:n;margin:6px 0 8px!important;padding:0!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px 12px}.todo li{counter-increment:n;color:var(--paint);display:flex;gap:8px;align-items:center;line-height:1.2}.todo li::before{content:counter(n);flex:none;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:700 16px/24px var(--disp);text-align:center}.todo .some::before{background:var(--off);color:#2b2000}
@@ -236,11 +236,17 @@ function nudge(p,a,r){const fix=w=>w==='too square'?(Math.abs(p.a)<90?'straighte
 
 /* ---------- what you know: a copy in this browser, and one with the player's sign-in (section 8) ---------- */
 let push=()=>{};
-// best: matches won per level. played: matches finished. top: highest innings total
-let save={m:{},nets:{},best:{},played:{},top:{},sound:true};
+// best: matches won per level. played: matches finished. last: the latest result, and when it finished
+let save={m:{},nets:{},best:{},played:{},last:{},sound:true};
 try{const s=JSON.parse(localStorage.getItem('silly-point')||'null');if(s)save={...save,...s}}catch(e){}
+for(const k of['top','byInns','byRuns','byWkts'])delete save[k]; // kept by earlier versions
 // saves from before matches were counted only have the wins, so played is never less than those
 const playedAt=id=>Math.max(save.played[id]||0,save.best[id]||0);
+// a margin in words. short is for the level select where the panel is narrow
+const margin=(k,n,short)=>k==='inns'&&short?`by inns & ${n}`:`by ${k==='inns'?'an innings and ':''}${n} ${k==='wkts'?'wicket':'run'}${n===1?'':'s'}`;
+// a saved last result with only the fields we use, in a fixed order, or null if it isn't one. w: 'you', 'opp' or '' for a tie
+const lastOf=v=>{const ok=x=>Number.isFinite(x)&&x>0;if(!v||!ok(v.at))return null;if(v.w==='')return{at:v.at,w:''};
+  return(v.w==='you'||v.w==='opp')&&['inns','runs','wkts'].includes(v.k)&&ok(v.n)?{at:v.at,k:v.k,n:Math.round(v.n),w:v.w}:null};
 const store=()=>{try{localStorage.setItem('silly-point',JSON.stringify(save))}catch(e){}push()};
 const learn=(id,ok)=>{save.m[id]=Math.max(0,Math.min(3,(save.m[id]||0)+(ok?1:-1)));store()};
 // passing a net means every position in it was right, so they all count; others count after two right answers
@@ -900,7 +906,7 @@ async function playMatch(lv,us,them){reset();chrome(true);flip=0;setHand(1);cons
   const order=first==='you'?['you','opp']:['opp','you'],all=lv.inns*2;let result=null;
   for(let i=0;i<all;i++){const side=order[i%2],other=order[(i+1)%2],k=i>>1,last=i===all-1;
     const target=last?X.tot[other]-X.tot[side]+1:null;
-    if(last&&target<=0){result={w:side,how:`by an innings and ${1-target} ${1-target===1?'run':'runs'}`};break} // already ahead with an innings to spare
+    if(last&&target<=0){result={w:side,k:'inns',n:1-target};break} // already ahead with an innings to spare
     if(!X.ours){const d=shuffle(NAMES,R);X.ours=d.slice(0,12);X.theirs=d.slice(12,24)}const names=side==='you'?X.ours:X.theirs,st={side,k,runs:0,wk:0,n:0,balls:lv.overs*6,target,log:[],bat:0,names,br:{},bf:{}};
     if(side==='you')dress(us,them);else dress(them,us);
     clearTags();went();setField(makeField(by.mo,R,true));shot('wide');board(st);
@@ -909,18 +915,19 @@ async function playMatch(lv,us,them){reset();chrome(true);flip=0;setHand(1);cons
     await choose();if(g!==gen)return;
     const res=await (side==='you'?batInnings:bowlInnings)(lv,st,R);if(!res||g!==gen)return;
     X.tot[side]+=st.runs;X.done.push(st);clearTags();went();for(const o of[truth,yours,ray,halo,wedge])o.visible=false;you.g.visible=false;resetBall();
-    if(target!=null&&st.runs>=target){result={w:side,how:`by ${10-st.wk} ${10-st.wk===1?'wicket':'wickets'}`};break}
+    if(target!=null&&st.runs>=target){result={w:side,k:'wkts',n:10-st.wk};break}
     if(!last){shoutOut(st.wk>=10?'All out!':'Innings over');shot('wide');
       const ahead=X.tot[side]-X.tot[other];
       html(`${card()}<h2>${side==='you'?'You':Opp} made ${st.wk}/${st.runs}</h2><p>${i===0&&lv.inns===1?`That’s ${st.runs+1} to win.`:i===0?`That’s the first of four innings. ${side==='you'?Opp:'You'} bat next.`:lv.inns>1?(ahead?`${ahead>0?(side==='you'?'You lead':`${Opp} lead`):(side==='you'?'You trail':`${Opp} trail`)} by ${Math.abs(ahead)}.`:'Scores level.'):''}</p><button class="red" data-v="go">Next innings</button>`);
       await choose();if(g!==gen)return}}
   if(!result){const last=X.done.at(-1),other=order[(all-1+1)%2],tgt=last.target;
-    result=last.runs===tgt-1?{w:null}:{w:other,how:`by ${tgt-1-last.runs} ${tgt-1-last.runs===1?'run':'runs'}`}}
-  const youWon=result.w==='you',wins=(save.best[lv.id]||0)+(youWon?1:0),opened=youWon&&!save.best[lv.id]&&LEVELS.find(l=>l.after===lv.id);
-  save.played[lv.id]=playedAt(lv.id)+1;save.top[lv.id]=Math.max(save.top[lv.id]||0,...X.done.filter(d=>d.side==='you').map(d=>d.runs));
-  if(youWon)save.best[lv.id]=wins;store();
-  const t=!result.w?'A tie':youWon?(lv.id==='ash'?'The urn is yours':`You won ${result.how}`):`${Opp} won ${result.how}`;
-  finish(t,`${lv.id==='ash'&&youWon?`Won ${result.how}. `:''}${opened?`${opened.t} is now open. `:''}`,X.seen,lv,youWon,card())}
+    result=last.runs===tgt-1?{w:''}:{w:other,k:'runs',n:tgt-1-last.runs}}
+  const how=result.w?margin(result.k,result.n):'',youWon=result.w==='you',wins=(save.best[lv.id]||0)+(youWon?1:0),opened=youWon&&!save.best[lv.id]&&LEVELS.find(l=>l.after===lv.id);
+  save.played[lv.id]=playedAt(lv.id)+1;
+  if(youWon)save.best[lv.id]=wins;
+  save.last[lv.id]=lastOf({...result,at:Math.max(Date.now(),(lastOf(save.last[lv.id])?.at||0)+1)});store(); // always later than the one it replaces, even if a clock is wrong
+  const t=!result.w?'A tie':youWon?(lv.id==='ash'?'The urn is yours':`You won ${how}`):`${Opp} won ${how}`;
+  finish(t,`${lv.id==='ash'&&youWon?`Won ${how}. `:''}${opened?`${opened.t} is now open. `:''}`,X.seen,lv,youWon,card())}
 
 let weak=[],mapKey=()=>'ok';
 $('#panel').addEventListener('click',e=>{const g=e.target.closest('[data-dot]');if(g)$('#dot').textContent=by[g.dataset.dot].name+': '+({ok:'right every time',some:'missed, then right',no:'still costing you'})[mapKey(g.dataset.dot)]+'.'});
@@ -944,7 +951,8 @@ function netsMenu(){reset();page=netsMenu;chrome(false);shot('home');html(`<div>
 const lockWhy=l=>{const n=!NETS.slice(0,l.need).every((_,k)=>passed(k)),w=l.after&&!(save.best[l.after]>0),pre=l.after&&LEVELS.find(x=>x.id===l.after).t;
   return`${n?(l.need>=NETS.length?'Pass all seven nets':`Pass nets 1 to ${l.need}`):''}${n&&w?' and win':w?'Win':''}${w?` a ${pre.replace(/ match$/,"")} match`:''} to open this.`};
 const lvOpen=l=>duel||NETS.slice(0,l.need).every((_,k)=>passed(k))&&(!l.after||save.best[l.after]>0);
-const record=l=>{const n=playedAt(l.id),b=save.top[l.id];return n?`<em class="rec">Played ${n} · Won ${save.best[l.id]||0}${b!=null?` · Best ${b}`:''}</em>`:''};
+const lastLine=({w,k,n})=>!w?'match tied':`${w==='you'?'won':'lost'} ${k==='inns'?`<i class="lg">${margin(k,n)}</i><i class="sm">${margin(k,n,true)}</i>`:margin(k,n)}`;
+const record=l=>{const n=playedAt(l.id),r=lastOf(save.last[l.id]);return n?`<em class="rec">Played ${n} · Won ${save.best[l.id]||0}${r?` · Last: ${lastLine(r)}`:''}</em>`:''};
 function matchMenu(){reset();page=matchMenu;chrome(false);shot('home');html(`<h2>Pick your match</h2><div class="seg"><button data-v="@solo" aria-pressed="${!duel}">One captain</button><button data-v="@duel" aria-pressed="${duel}">Two captains</button></div><p class="soft">${duel?'Share one screen. 12 balls each, the same ones for both. Every level is open here.':'Win the toss, then bat and bowl a real match. Each level is harder than the last.'}</p>${LEVELS.map((l,i)=>`<button class="pick" data-v="@lv${i}" ${lvOpen(l)?'':'aria-disabled="true"'}><b>${l.t}</b><span>${lvOpen(l)?(duel?'Fielding only: who concedes fewer off the same 12 balls.':l.d):lockWhy(l)}</span>${!lvOpen(l)?'<em>Locked</em>':duel?'':record(l)}</button>`).join('')}<button class="line" data-v="@home">Back</button>`)}
 
 let gset='ring';const GSET={close:['Close',p=>p.r<20],ring:['Ring',p=>p.r>=20&&!p.deep],deep:['Rope',p=>p.deep]};
@@ -976,8 +984,8 @@ async function connect(){
   if(!db||!id){clearTimeout(late);return set('off')}
   const ref=db.doc('data/users/'+id+'/progress'),num=(v,a,b)=>typeof v==='number'&&isFinite(v)?Math.max(a,Math.min(b,v)):null;
   let first=true,stored='',busy=false,timer=0,dead=false;
-  const mine=()=>({m:{...save.m},nets:{...save.nets},best:{...save.best},played:{...save.played},top:{...save.top}});
-  const text=o=>JSON.stringify(['m','nets','best','played','top'].map(k=>Object.entries(o[k]||{}).sort((a,b)=>a[0]<b[0]?-1:1)));
+  const mine=()=>({m:{...save.m},nets:{...save.nets},best:{...save.best},played:{...save.played},last:{...save.last}});
+  const text=o=>JSON.stringify(['m','nets','best','played','last'].map(k=>Object.entries(o[k]||{}).map(([id,v])=>[id,k==='last'?lastOf(v):v]).sort((a,b)=>a[0]<b[0]?-1:1)));
   const send=async()=>{clearTimeout(timer);if(first||busy||dead)return;const o=mine(),t=text(o);if(t===stored)return;busy=true;
     try{await ref.set(o);stored=t;set('on')}catch(e){if(e?.code==='invalid_argument'||e?.code==='revoked')dead=true;set(dead?'off':'late');if(!dead)timer=setTimeout(send,8000+Math.random()*4000)}
     busy=false;if(!dead&&cloud==='on'&&text(mine())!==stored)timer=setTimeout(send,600)};
@@ -986,7 +994,8 @@ async function connect(){
   ref.onSnapshot(snap=>{
     const d=snap.exists&&snap.data()||{},was=text(save);
     for(const k in d.nets||{}){const v=num(d.nets[k],1,3);if(v&&NETS[k])save.nets[k]=Math.max(save.nets[k]||0,Math.round(v))}
-    for(const k of['best','played','top'])for(const l of LEVELS){const v=num(d[k]?.[l.id],0,999);if(v!=null)save[k][l.id]=Math.max(save[k][l.id]??0,v)}
+    for(const k of['best','played'])for(const l of LEVELS){const v=num(d[k]?.[l.id],0,999);if(v!=null)save[k][l.id]=Math.max(save[k][l.id]??0,v)}
+    for(const l of LEVELS){const v=lastOf(d.last?.[l.id]);if(v&&!(lastOf(save.last[l.id])?.at>=v.at))save.last[l.id]=v} // the latest match wins
     if(snap.metadata.fromCache||snap.metadata.hasPendingWrites){if(text(save)!==was)page?.();return}
     if(first)for(const k in d.m||{}){const v=num(d.m[k],0,3);if(v!=null&&by[k])save.m[k]=Math.max(save.m[k]||0,Math.round(v))}
     first=false;clearTimeout(late);stored=text(d);set('on');if(text(save)!==was)page?.();
