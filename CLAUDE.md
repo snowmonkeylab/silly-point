@@ -31,6 +31,7 @@ then matches from Village green to The Ashes, a two-captains mode and a field gu
 python3 -m http.server 8000          # play locally at http://localhost:8000
 pip install playwright && python3 -m playwright install chromium
 python3 tests/smoke_test.py          # exit 0 = three.js loaded, scene rendered, no page errors
+python3 tests/level_stats_test.py    # plays whole matches; checks the level-select stats and sync
 ```
 
 The smoke test serves three.js from npm if the CDN is blocked (as in cloud sessions).
